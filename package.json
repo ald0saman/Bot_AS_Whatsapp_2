@@ -1,0 +1,20 @@
+{
+  "name": "bot_as_whatsapp_2",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "Aldo Saman",
+  "license": "ISC",
+  "dependencies": {
+    "@whiskeysockets/baileys": "6.7.17",
+    "baileys_helper": "^1.0.6",
+    "chalk": "^4.1.2",
+    "dotenv": "^17.4.1",
+    "mysql2": "^3.20.0",
+    "pino": "^8.14.1",
+    "readline": "1.3.0"
+  }
+}
