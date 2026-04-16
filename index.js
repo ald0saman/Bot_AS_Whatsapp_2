@@ -9,7 +9,6 @@ const {
 const pino = require("pino")
 const chalk = require("chalk")
 const readline = require("readline")
-const { sendInteractiveMessage } = require('baileys_helper');
 const config = require('./utils/config.js');
 
 // MySQL
@@ -100,7 +99,7 @@ async function connectToWhatsApp() {
             "";
 
         const sender = msg.key.remoteJid
-        const pushName = msg.pushName || "AS Bot"
+        const pushName = msg.pushName || config.name
 
         const colors = ["red", "green", "yellow", "magenta", "cyan", "white", "blue"]
         const randomColor = colors[Math.floor(Math.random() * colors.length)]
@@ -118,34 +117,6 @@ async function connectToWhatsApp() {
                 // console.error(err) // optional debug
                 await sock.sendMessage(sender, { text: "❌ Command not found." });
             }
-        } else if (body.toLowerCase() === "ping") {
-            await sendInteractiveMessage(sock, sender, {
-                title: 'AS WhatsApp Bot',
-                text: 'Pong 🏓\n\n👇 Berikut daftar command yang bisa kamu gunakan.',
-                footer: 'Made with ♡ by Aldo Saman',
-                interactiveButtons: [
-                    {
-                        name: 'single_select',
-                        buttonParamsJson: JSON.stringify({
-                            title: 'Pilih Command',
-                            sections: [{
-                                title: 'Perkuliahan',
-                                rows: [
-                                    { title: '!jadwal', description: 'Menampilkan jadwal perkuliahan', id: 'jadwal' },
-                                    { title: '!mk add', description: 'Menambahkan jadwal mata kuliah baru', id: 'mk_add' },
-                                    { title: '!mk view', description: 'Melihat daftar jadwal mata kuliah', id: 'mk_view' },
-                                    { title: '!mk edit', description: 'Mengubah jadwal mata kuliah yang ada', id: 'mk_edit' },
-                                    { title: '!mk remove', description: 'Menghapus jadwal mata kuliah', id: 'mk_remove' },
-                                ]
-                            }]
-                        })
-                    },
-                    {
-                        name: 'quick_reply',
-                        buttonParamsJson: JSON.stringify({ display_text: 'Info MK Besok', id: 'info_mk_besok' })
-                    }
-                ]
-            });
         } else if (body.toLowerCase() === "info mk") {
             const commandFile = require(`./commands/mk.js`);
             await commandFile.execute({ sock, msg, sender, pushName, body, reply: (text) => sock.sendMessage(sender, { text }) }, ["view"], db);

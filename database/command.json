@@ -1,0 +1,12 @@
+[
+    {
+        "title": "Perkuliahan",
+        "rows": [
+            { "id": "jadwal", "title": "!jadwal", "description": "Menampilkan jadwal perkuliahan" },
+            { "id": "mk_add", "title": "!mk add", "description": "Menambahkan jadwal mata kuliah baru" },
+            { "id": "mk_view", "title": "!mk view", "description": "Melihat daftar jadwal mata kuliah" },
+            { "id": "mk_edit", "title": "!mk edit", "description": "Mengubah jadwal mata kuliah yang ada" },
+            { "id": "mk_remove", "title": "!mk remove", "description": "Menghapus jadwal mata kuliah" }
+        ]
+    }
+]
