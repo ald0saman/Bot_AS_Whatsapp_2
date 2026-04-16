@@ -4,9 +4,12 @@ const fs = require("fs");
 // Validator
 const { isValidDate, isValidTime, isValidTimeSF } = require("../utils/validator");
 
+// Functions
+const { sendCommandButtons } = require("../functions/sendCommandButtons");
+
 exports.execute = async ({ sock, msg, sender, pushName, body, reply }, args, db) => {
     if (args[0] === "add") {
-        if (!args[1]) return reply("HELP: !mk add [course code] [hari tanggal]");
+        if (!args[1]) return sendCommandButtons(sock, sender, "Mata Kuliah", "Menambahkan jadwal mata kuliah baru.", "mk add [course code] [hari tanggal]", "mk add LAB61123 01-01-1997");
     
         const data = JSON.parse(fs.readFileSync("./database/jadwal.json","utf8"));
         function findByCourseCode(code) {
@@ -20,8 +23,8 @@ exports.execute = async ({ sock, msg, sender, pushName, body, reply }, args, db)
         const course = findByCourseCode(args[1]);
         const tanggal = args[2];
     
-        if (!course) return reply("❌ Mata Kuliah tidak ditemukan.");
-        else if (!isValidDate(tanggal)) return reply("❌ Format tanggal salah. Gunakan DD-MM-YYYY");
+        if (!course) return sendCommandButtons(sock, sender, "Mata Kuliah", "❌ Mata Kuliah tidak ditemukan.", "mk add [course code] [hari tanggal]", "mk add LAB61123 01-01-1997");
+        else if (!isValidDate(tanggal)) return sendCommandButtons(sock, sender, "Mata Kuliah", "❌ Format tanggal salah. Gunakan DD-MM-YYYY", "mk add [course code] [hari tanggal]", "mk add LAB61123 01-01-1997");
     
         const [day, month, year] = tanggal.split("-");
         const dateEx = `${year}-${month}-${day}`;
@@ -31,17 +34,17 @@ exports.execute = async ({ sock, msg, sender, pushName, body, reply }, args, db)
             (err, result) => {
                 if (err) {
                     console.log(err);
-                    return reply("❌ Terjadi kesalahan pada database.");
+                    return sendCommandButtons(sock, sender, "Mata Kuliah", "❌ Terjadi kesalahan pada database.");
                 }
     
                 if (result.length > 0) {
-                    return reply("⚠️ Mata Kuliah ini sudah dijadwalkan pada tanggal tersebut.");
+                    return sendCommandButtons(sock, sender, "Mata Kuliah", "⚠️ Mata Kuliah ini sudah dijadwalkan pada tanggal tersebut.");
                 }
     
                 db.query("INSERT INTO mata_kuliah (hari_tanggal, course_code, course_name, start_time, finish_time, room, student_name) VALUES (?, ?, ?, ?, ?, ?, ?)",
                     [dateEx, course.course_code, course.course_name, course.start_time, course.finish_time, course.room, course.student_name]);
     
-                reply("✅ Mata Kuliah berhasil ditambahkan.");
+                sendCommandButtons(sock, sender, "Mata Kuliah", "✅ Mata Kuliah berhasil ditambahkan.");
             }
         );
     } else if (args[0] === "view") {
@@ -50,7 +53,7 @@ exports.execute = async ({ sock, msg, sender, pushName, body, reply }, args, db)
             if (args[1] === "besok") {
                 date.setDate(date.getDate() + 1);
             } else {
-                if (!isValidDate(args[1])) return reply("❌ Format tanggal salah. Gunakan DD-MM-YYYY");                
+                if (!isValidDate(args[1])) return sendCommandButtons(sock, sender, "Mata Kuliah", "❌ Format tanggal salah. Gunakan DD-MM-YYYY", "mk view [hari tanggal]", "mk view 01-01-1997");         
                 const [day, month, year] = args[1].split("-").map(Number);
                 date = new Date(Date.UTC(year, month - 1, day));
             }
@@ -64,11 +67,11 @@ exports.execute = async ({ sock, msg, sender, pushName, body, reply }, args, db)
             async (err, result) => {
                 if (err) {
                     console.log(err);
-                    return reply("❌ Terjadi kesalahan pada database.");
+                    return sendCommandButtons(sock, sender, "Mata Kuliah", "❌ Terjadi kesalahan pada database.");
                 }
 
                 if (result.length === 0) {
-                    return reply(`❌ Tidak terdapat mata kuliah pada ${hari_tanggal}.`);
+                    return sendCommandButtons(sock, sender, "Mata Kuliah", `❌ Tidak terdapat mata kuliah pada ${hari_tanggal}.`);
                 }
 
                 let text = `📅 Mata Kuliah ${hari_tanggal}`;
@@ -86,18 +89,18 @@ exports.execute = async ({ sock, msg, sender, pushName, body, reply }, args, db)
             }
         );
     } else if (args[0] === "edit") {
-        if (!args[1]) return reply("HELP: !mk edit [id] [hari_tanggal / start_time / finish_time / room] [new value]");
+        if (!args[1]) return sendCommandButtons(sock, sender, "Mata Kuliah", "Mengubah jadwal mata kuliah yang ada.", "mk edit [id] [hari_tanggal / start_time / finish_time / room] [new value]", "mk edit 1 hari_tanggal 01-01-1997");
 
         db.query(
             "SELECT * FROM `mata_kuliah` WHERE id = ? AND deleted_at IS NULL", [args[1]],
             async (err1, result1) => {
                 if (err1) {
                     console.log(err1);
-                    return reply("❌ Terjadi kesalahan pada database.");
+                    return sendCommandButtons(sock, sender, "Mata Kuliah", "❌ Terjadi kesalahan pada database.");
                 }
 
                 if (result1.length === 0) {
-                    return reply("❌ Mata Kuliah tidak ditemukan.");
+                    return sendCommandButtons(sock, sender, "Mata Kuliah", "❌ Mata Kuliah tidak ditemukan.");
                 }
 
                 let updateField = args[2];
@@ -105,51 +108,52 @@ exports.execute = async ({ sock, msg, sender, pushName, body, reply }, args, db)
 
                 if (updateField === "hari_tanggal") {
                     if (!isValidDate(updateValue)) 
-                        return reply("❌ Format tanggal salah. Gunakan DD-MM-YYYY");
-
+                        return sendCommandButtons(sock, sender, "Mata Kuliah", "❌ Format tanggal salah. Gunakan DD-MM-YYYY", "mk edit [id] hari_tanggal [new value]", `mk edit ${args[1]} hari_tanggal 01-01-1997`);
+                    
                     const [day, month, year] = updateValue.split("-");
                     updateValue = `${year}-${month}-${day}`;
                 } else if (updateField === "start_time") {
                     if (!isValidTime(updateValue)) 
-                        return reply("❌ Format waktu salah. Gunakan HH:MM");
+                        return sendCommandButtons(sock, sender, "Mata Kuliah", "❌ Format waktu salah. Gunakan HH:MM", "mk edit [id] start_time [new value]", `mk edit ${args[1]} start_time 10:00`);
                     if (!isValidTimeSF(updateValue, result1[0].finish_time)) 
-                        return reply("❌ Start time tidak boleh lebih besar atau sama dengan finish time.");
+                        return sendCommandButtons(sock, sender, "Mata Kuliah", "❌ Start time tidak boleh lebih besar atau sama dengan finish time.", "mk edit [id] start_time [new value]", `mk edit ${args[1]} start_time 10:00`);
                 } else if (updateField === "finish_time") {
                     if (!isValidTime(updateValue)) 
-                        return reply("❌ Format waktu salah. Gunakan HH:MM");
+                        return sendCommandButtons(sock, sender, "Mata Kuliah", "❌ Format waktu salah. Gunakan HH:MM", "mk edit [id] finish_time [new value]", `mk edit ${args[1]} finish_time 11:00`);
                     if (!isValidTimeSF(result1[0].start_time, updateValue)) 
-                        return reply("❌ Finish time tidak boleh lebih kecil atau sama dengan start time.");
+                        return sendCommandButtons(sock, sender, "Mata Kuliah", "❌ Finish time tidak boleh lebih kecil atau sama dengan start time.", "mk edit [id] finish_time [new value]", `mk edit ${args[1]} finish_time 11:00`);
                 } else if (updateField === "room") {
                     if (updateValue.length > 64) 
-                        return reply("❌ Room tidak boleh lebih dari 64 karakter.");
-                } else return reply("HELP: !mk edit [id] [hari_tanggal / start_time / finish_time / room] [new value]");
+                        return sendCommandButtons(sock, sender, "Mata Kuliah", "❌ Room tidak boleh lebih dari 64 karakter.", "mk edit [id] room [new value]", `mk edit ${args[1]} room Laboratorium TRPL`);
+                } else 
+                    return sendCommandButtons(sock, sender, "Mata Kuliah", "Mengubah jadwal mata kuliah yang ada.", "mk edit [id] [hari_tanggal / start_time / finish_time / room] [new value]", "mk edit 1 hari_tanggal 01-01-1997");
 
                 db.query(
                     `UPDATE mata_kuliah SET ${updateField} = ? WHERE id = ?`, [updateValue, args[1]], 
                     async(err2) => {
                         if (err2) {
                             console.log(err2);
-                            return reply("❌ Terjadi kesalahan pada database.");
+                            return sendCommandButtons(sock, sender, "Mata Kuliah", "❌ Terjadi kesalahan pada database.");
                         }
 
-                        await reply("✅ Mata Kuliah berhasil diubah.");
+                        await sendCommandButtons(sock, sender, "Mata Kuliah", "✅ Mata Kuliah berhasil diubah.");
                     }
                 );
             }
         )
     } else if (args[0] === "remove") {
-        if (!args[1]) return reply("HELP: !mk remove [id]");
+        if (!args[1]) return sendCommandButtons(sock, sender, "Mata Kuliah", "Menghapus jadwal mata kuliah.", "mk remove [id]", "mk remove 1");
 
         db.query(
             "SELECT * FROM `mata_kuliah` WHERE id = ? AND deleted_at IS NULL", [args[1]],
             async (err1, result1) => {
                 if (err1) {
                     console.log(err1);
-                    return reply("❌ Terjadi kesalahan pada database.");
+                    return sendCommandButtons(sock, sender, "Mata Kuliah", "❌ Terjadi kesalahan pada database.");
                 }
 
                 if (result1.length === 0) {
-                    return reply("❌ Mata Kuliah tidak ditemukan.");
+                    return sendCommandButtons(sock, sender, "Mata Kuliah", "❌ Mata Kuliah tidak ditemukan.");
                 }
 
                 db.query(
@@ -157,13 +161,13 @@ exports.execute = async ({ sock, msg, sender, pushName, body, reply }, args, db)
                     async (err2) => {
                         if (err2) {
                             console.log(err2);
-                            return reply("❌ Terjadi kesalahan pada database.");
+                            return sendCommandButtons(sock, sender, "Mata Kuliah", "❌ Terjadi kesalahan pada database.");
                         }
 
-                        await reply("✅ Mata Kuliah berhasil dihapus.");
+                        await sendCommandButtons(sock, sender, "Mata Kuliah", "✅ Mata Kuliah berhasil dihapus.");
                     }
                 );
             }
         );
-    } else return reply("HELP: !mk [add / view / edit / remove]");
+    } else return sendCommandButtons(sock, sender, "Mata Kuliah", "Menampilkan dan mengelola mata kuliah.", "mk [add / view / edit / remove]", "mk view");
 };

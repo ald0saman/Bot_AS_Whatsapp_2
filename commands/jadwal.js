@@ -1,17 +1,20 @@
 // File System
 const fs = require("fs");
 
+// Functions
+const { sendCommandButtons } = require("../functions/sendCommandButtons");
+
 exports.execute = async ({ sock, msg, sender, pushName, body, reply }, args, db) => {
-    if (!args[0]) return reply("HELP: !jadwal [hari]");
+    if (!args[0]) return sendCommandButtons(sock, sender, "Jadwal", "Menampilkan jadwal perkuliahan", "jadwal [hari]", "jadwal senin");
 
     const hari = args[0]?.toLowerCase();
     const hariMap = { senin: "Monday", selasa: "Tuesday", rabu: "Wednesday", kamis: "Thursday", jumat: "Friday", sabtu: "Saturday", minggu: "Sunday" };
     const hariKey = hariMap[hari];
-    if (!hariKey) return reply("❌ Hari yang dimasukkan tidak valid.");
+    if (!hariKey) return sendCommandButtons(sock, sender, "Jadwal", "❌ Hari yang dimasukkan tidak valid.", "jadwal [hari]", "jadwal senin");
 
     const json = JSON.parse(fs.readFileSync("./database/jadwal.json","utf8"));
     let data = json[hariKey];
-    if (!data) return reply(`❌ Tidak terdapat jadwal pada hari ${hari.charAt(0).toUpperCase() + hari.slice(1)}.`);
+    if (!data) return sendCommandButtons(sock, sender, "Jadwal", `❌ Tidak terdapat jadwal pada hari ${hari.charAt(0).toUpperCase() + hari.slice(1)}.`, "jadwal [hari]", "jadwal senin");
     if (!Array.isArray(data)) data = [data];
 
     let text = `📅 Jadwal ${hari.charAt(0).toUpperCase()+hari.slice(1)}`;

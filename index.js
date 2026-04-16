@@ -9,13 +9,11 @@ const {
 const pino = require("pino")
 const chalk = require("chalk")
 const readline = require("readline")
-const { sendButtons, sendInteractiveMessage } = require('baileys_helper');
+const { sendInteractiveMessage } = require('baileys_helper');
+const config = require('./utils/config.js');
 
 // MySQL
 const db = require("./database/mysql");
-
-const usePairingCode = true
-const PREFIX = "!";
 
 async function question(prompt) {
     process.stdout.write(prompt)
@@ -38,7 +36,7 @@ async function connectToWhatsApp() {
 
     const sock = makeWASocket({
         logger: pino({ level: "silent" }),
-        printQRInTerminal: !usePairingCode,
+        printQRInTerminal: !config.usePairingCode,
         auth: state,
         browser: ["Ubuntu", "Chrome", "20.0.04"],
         version: version,
@@ -55,7 +53,7 @@ async function connectToWhatsApp() {
         if (connection === "connecting") {
             console.log(chalk.yellow("Connecting to WhatsApp..."))
 
-            if (usePairingCode && !sock.authState.creds.registered) {
+            if (config.usePairingCode && !sock.authState.creds.registered) {
                 try {
                     const phoneNumber = await question("Enter your phone number (starting with 62):\n")
                     const cleanNumber = phoneNumber.replace(/[^0-9]/g, "")
@@ -109,7 +107,7 @@ async function connectToWhatsApp() {
 
         console.log(chalk.green.bold("[WhatsApp]"), chalk[randomColor](pushName), chalk.gray("=>"), chalk.white(body))
 
-        if (body.startsWith(PREFIX)) {
+        if (body.startsWith(config.prefix)) {
             const args = body.slice(1).trim().split(" ");
             const command = args.shift().toLowerCase();
 
