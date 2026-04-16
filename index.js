@@ -90,6 +90,48 @@ async function connectToWhatsApp() {
     sock.ev.on("messages.upsert", async (m) => {
         const msg = m.messages[0];
 
+        db.query("SELECT * FROM users WHERE remote_jid = ?", [msg.key.remoteJid], (err, rows) => {
+            if (err) return console.log(err);
+
+            const userId = msg.key.remoteJid;
+            const today = new Date().toISOString().slice(0, 10);
+
+            const rawXp = msg.message.conversation?.length || 0;
+            const maxXpPerMsg = 20;
+            let userXp = Math.min(rawXp, maxXpPerMsg);
+
+            const DAILY_LIMIT = 1000;
+
+            if (rows.length === 0) {
+                const xpToday = Math.min(userXp, DAILY_LIMIT);
+                const level = Math.floor(xpToday / 100) + 1;
+
+                return db.query(
+                    "INSERT INTO users (remote_jid, xp_today, xp, level) VALUES (?, ?, ?, ?)",
+                    [userId, xpToday, xpToday, level],
+                    (err2) => {
+                        if (err2) return console.log(err2);
+
+                        console.log("[NEW]", userId, "| XP Today:", xpToday);
+                    }
+                );
+            }
+
+            const usrData = rows[0];
+            const newXp = data.score + userXp;
+            const newLv = Math.floor(newXp / 10000) + 1;
+
+            db.query("UPDATE users SET xp_today = ?, xp = ?, level = ? WHERE id = ?", [userXp, newXp, newLv, usrData.id], (err2) => {
+                if (err2) return console.log(err2);
+
+                if (newLv > usrData.level) {
+                    console.log(`🎉 Level UP! ${usrData.level} → ${newLv}`);
+                }
+
+                console.log("User:", userId, "| Score:", newXp, "| Level:", newLv);
+            });
+        });
+
         if (!msg.message || msg.key.fromMe) return;
 
         const body =
