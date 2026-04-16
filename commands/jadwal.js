@@ -1,17 +1,17 @@
 // File System
 const fs = require("fs");
 
-exports.execute = async (message, args) => {
-    if (!args[0]) return message.reply("HELP: !jadwal [hari]");
+exports.execute = async ({ sock, msg, sender, pushName, body, reply }, args, db) => {
+    if (!args[0]) return reply("HELP: !jadwal [hari]");
 
     const hari = args[0]?.toLowerCase();
     const hariMap = { senin: "Monday", selasa: "Tuesday", rabu: "Wednesday", kamis: "Thursday", jumat: "Friday", sabtu: "Saturday", minggu: "Sunday" };
     const hariKey = hariMap[hari];
-    if (!hariKey) return message.reply("❌ Hari yang dimasukkan tidak valid.");
+    if (!hariKey) return reply("❌ Hari yang dimasukkan tidak valid.");
 
     const json = JSON.parse(fs.readFileSync("./database/jadwal.json","utf8"));
     let data = json[hariKey];
-    if (!data) return message.reply(`❌ Tidak terdapat jadwal pada hari ${hari.charAt(0).toUpperCase() + hari.slice(1)}.`);
+    if (!data) return reply(`❌ Tidak terdapat jadwal pada hari ${hari.charAt(0).toUpperCase() + hari.slice(1)}.`);
     if (!Array.isArray(data)) data = [data];
 
     let text = `📅 Jadwal ${hari.charAt(0).toUpperCase()+hari.slice(1)}`;
@@ -33,5 +33,5 @@ exports.execute = async (message, args) => {
         text += `\n👨‍🎓 ${item.student_name || "Tidak diset"}`;
     }
 
-    await message.reply(text);
+    await reply(text);
 };
