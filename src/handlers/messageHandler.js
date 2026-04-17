@@ -3,10 +3,45 @@ const getBody = require("../utils/messageParser.js");
 
 const { sendButtons } = require('baileys_helper');
 
+const fs = require("fs");
+const path = require("path");
+
+const loadCommands = () => {
+    const commands = {};
+    const basePath = path.join(__dirname, "../commands");
+
+    fs.readdirSync(basePath).forEach(folder => {
+        const folderPath = path.join(basePath, folder);
+
+        if (fs.statSync(folderPath).isDirectory()) {
+            fs.readdirSync(folderPath).forEach(file => {
+                if (!file.endsWith(".js")) return;
+
+                const filePath = path.join(folderPath, file);
+                const command = require(filePath);
+
+                if (command.name) {
+                    commands[command.name.toLowerCase()] = command;
+
+                    // optional alias
+                    if (command.aliases) {
+                        command.aliases.forEach(alias => {
+                            commands[alias.toLowerCase()] = command;
+                        });
+                    }
+                }
+            });
+        }
+    });
+
+    return commands;
+};
+
+const commands = loadCommands();
+
 module.exports = (sock, db, query, config, chalk) => {
     sock.ev.on("messages.upsert", async ({ messages }) => {
         const msg = messages[0];
-
         if (!msg.message || msg.key.fromMe) return;
 
         const sender = msg.key.remoteJid;
@@ -33,12 +68,14 @@ module.exports = (sock, db, query, config, chalk) => {
 
             await new Promise(resolve => setTimeout(resolve, 1000));
 
-            const args = body.slice(1).trim().split(" ");
-            const command = args.shift().toLowerCase();
+            const args = body.slice(config.prefix.length).trim().split(/\s+/);
+            const commandName = (args.shift() || "").toLowerCase();
 
             try {
-                const commandFile = require(`../commands/${command}.js`);
-                await commandFile.execute(
+                const command = commands[commandName];
+                if (!command) throw new Error("Command not found");
+
+                await command.execute(
                     {
                         sock,
                         msg,
@@ -50,7 +87,9 @@ module.exports = (sock, db, query, config, chalk) => {
                     args,
                     db
                 );
-            } catch {
+            } catch (err) {
+                console.log("Error:", err.message);
+
                 await sendButtons(sock, sender, {
                     title: config.name,
                     text: `❌ Command not found.`,
@@ -68,15 +107,30 @@ module.exports = (sock, db, query, config, chalk) => {
             return;
         }
 
-        // Shortcut command
-        if (body.toLowerCase() === "info mk") {
-            const cmd = require(`../commands/mk.js`);
-            return cmd.execute({ sock, msg, sender, pushName, body, reply: (t) => sock.sendMessage(sender, { text: t }) }, ["view"], db);
-        }
+        const shortcuts = {
+            "info mk": ["mk", ["view"]],
+            "info mk besok": ["mk", ["view", "besok"]],
+        };
 
-        if (body.toLowerCase() === "info mk besok") {
-            const cmd = require(`../commands/mk.js`);
-            return cmd.execute({ sock, msg, sender, pushName, body, reply: (t) => sock.sendMessage(sender, { text: t }) }, ["view", "besok"], db);
+        const key = body.toLowerCase();
+        if (shortcuts[key]) {
+            const [cmdName, cmdArgs] = shortcuts[key];
+            const command = commands[cmdName];
+
+            if (command) {
+                return command.execute(
+                    {
+                        sock,
+                        msg,
+                        sender,
+                        pushName,
+                        body,
+                        reply: (t) => sock.sendMessage(sender, { text: t })
+                    },
+                    cmdArgs,
+                    db
+                );
+            }
         }
     });
 };
