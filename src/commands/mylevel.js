@@ -8,9 +8,16 @@ const query = require("../database/query");
 
 exports.execute = async ({ sock, msg, sender, pushName, body, reply }, args, db) => {
     const userId = msg.key.participant || msg.key.remoteJid;
-    let profilePic = await sock.profilePictureUrl(userId, "image");
 
-    console.log(profilePic);
+    const getProfilePic = async (sock, userId) => {
+        try {
+            return await sock.profilePictureUrl(userId, "image");
+        } catch {
+            return "./src/data/avatar/image.jpg";
+        }
+    };
+    
+    let profilePic = await getProfilePic(sock, userId);
 
     const getUser = async () => {
         const res = await query(db, "SELECT * FROM users WHERE remote_jid = ?", [userId]);
