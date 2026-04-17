@@ -1,4 +1,4 @@
-const config = require('../utils/config');
+const config = require('../../utils/config');
 const { sendButtons } = require('baileys_helper');
 
 const createQuickReply = (id, text) => ({ id, text });

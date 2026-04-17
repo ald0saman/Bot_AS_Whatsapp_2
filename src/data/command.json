@@ -1,0 +1,19 @@
+[
+    {
+        "title": "Perkuliahan",
+        "rows": [
+            { "id": "!jadwal", "title": "!jadwal", "description": "Menampilkan jadwal perkuliahan" },
+            { "id": "!mk add", "title": "!mk add", "description": "Menambahkan jadwal mata kuliah baru" },
+            { "id": "!mk view", "title": "!mk view", "description": "Melihat daftar jadwal mata kuliah" },
+            { "id": "!mk edit", "title": "!mk edit", "description": "Mengubah jadwal mata kuliah yang ada" },
+            { "id": "!mk remove", "title": "!mk remove", "description": "Menghapus jadwal mata kuliah" }
+        ]
+    },
+    {
+        "title": "Level",
+        "rows": [
+            { "id": "!mylevel", "title": "!mylevel", "description": "Menampilkan Level dan XP kamu saat ini." },
+            { "id": "!leaderboard", "title": "!leaderboard", "description": "Menampilkan peringkat pengguna berdasarkan total XP tertinggi." }
+        ]
+    }
+]

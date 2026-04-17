@@ -3,7 +3,7 @@ const { sendInteractiveMessage } = require('baileys_helper');
 const config = require('../utils/config');
 
 exports.execute = async ({ sock, msg, sender, pushName, body, reply }, args, db) => {
-    const jsonCommand = JSON.parse(fs.readFileSync("./database/command.json","utf8"));
+    const jsonCommand = JSON.parse(fs.readFileSync("./src/data/command.json","utf8"));
 
     await sendInteractiveMessage(sock, sender, {
         title: config.name,
@@ -19,7 +19,7 @@ exports.execute = async ({ sock, msg, sender, pushName, body, reply }, args, db)
             },
             {
                 name: 'quick_reply',
-                buttonParamsJson: JSON.stringify({ display_text: 'Info MK Besok', id: 'info_mk_besok' })
+                buttonParamsJson: JSON.stringify({ display_text: 'Info MK Besok', id: '!mk view besok' })
             }
         ]
     });

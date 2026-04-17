@@ -6,25 +6,30 @@ const {
     DisconnectReason 
 } = require("@whiskeysockets/baileys")
 
-const pino = require("pino")
-const chalk = require("chalk")
-const readline = require("readline")
-const config = require('./utils/config.js');
+const pino = require("pino");
+const chalk = require("chalk");
+const readline = require("readline");
 
-// MySQL
+const config = require("./utils/config");
 const db = require("./database/mysql");
+const query = require("./database/query");
+
+const messageHandler = require("./handlers/messageHandler");
 
 async function question(prompt) {
-    process.stdout.write(prompt)
+    process.stdout.write(prompt);
+
     const rl = readline.createInterface({
         input: process.stdin,
-        output: process.stdout,
-    })
+        output: process.stdout
+    });
 
-    return new Promise((resolve) => rl.question("", (ans) => {
-        rl.close()
-        resolve(ans)
-    }))
+    return new Promise((resolve) =>
+        rl.question("", (ans) => {
+            rl.close();
+            resolve(ans);
+        })
+    );
 }
 
 async function connectToWhatsApp() {
@@ -84,47 +89,7 @@ async function connectToWhatsApp() {
         }
     })
 
-    sock.ev.on("messages.upsert", async (m) => {
-        const msg = m.messages[0];
-
-        if (!msg.message || msg.key.fromMe) return;
-
-        const body =
-            msg.message?.conversation ||
-            msg.message?.extendedTextMessage?.text ||
-            msg.message?.buttonsResponseMessage?.selectedButtonId ||
-            msg.message?.listResponseMessage?.singleSelectReply?.selectedRowId ||
-            msg.message?.interactiveResponseMessage?.body?.text ||
-            msg.message?.templateButtonReplyMessage?.selectedDisplayText || 
-            "";
-
-        const sender = msg.key.remoteJid
-        const pushName = msg.pushName || config.name
-
-        const colors = ["red", "green", "yellow", "magenta", "cyan", "white", "blue"]
-        const randomColor = colors[Math.floor(Math.random() * colors.length)]
-
-        console.log(chalk.green.bold("[WhatsApp]"), chalk[randomColor](pushName), chalk.gray("=>"), chalk.white(body))
-
-        if (body.startsWith(config.prefix)) {
-            const args = body.slice(1).trim().split(" ");
-            const command = args.shift().toLowerCase();
-
-            try {
-                const commandFile = require(`./commands/${command}.js`);
-                await commandFile.execute({ sock, msg, sender, pushName, body, reply: (text) => sock.sendMessage(sender, { text }) }, args, db);
-            } catch (err) {
-                // console.error(err) // optional debug
-                await sock.sendMessage(sender, { text: "❌ Command not found." });
-            }
-        } else if (body.toLowerCase() === "info mk") {
-            const commandFile = require(`./commands/mk.js`);
-            await commandFile.execute({ sock, msg, sender, pushName, body, reply: (text) => sock.sendMessage(sender, { text }) }, ["view"], db);
-        } else if (body.toLowerCase() === "info mk besok") {
-            const commandFile = require(`./commands/mk.js`);
-            await commandFile.execute({ sock, msg, sender, pushName, body, reply: (text) => sock.sendMessage(sender, { text }) }, ["view", "besok"], db);
-        } 
-    })
+    messageHandler(sock, db, query, config, chalk);
 }
 
 connectToWhatsApp()

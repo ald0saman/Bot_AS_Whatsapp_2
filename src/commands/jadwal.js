@@ -1,8 +1,8 @@
 // File System
 const fs = require("fs");
 
-// Functions
-const { sendCommandButtons } = require("../functions/sendCommandButtons");
+// // Functions
+const { sendCommandButtons } = require("../services/whatsapp/sendCommandButtons");
 
 exports.execute = async ({ sock, msg, sender, pushName, body, reply }, args, db) => {
     if (!args[0]) return sendCommandButtons(sock, sender, "Jadwal", "Menampilkan jadwal perkuliahan", "jadwal [hari]", "jadwal senin");
@@ -12,7 +12,7 @@ exports.execute = async ({ sock, msg, sender, pushName, body, reply }, args, db)
     const hariKey = hariMap[hari];
     if (!hariKey) return sendCommandButtons(sock, sender, "Jadwal", "❌ Hari yang dimasukkan tidak valid.", "jadwal [hari]", "jadwal senin");
 
-    const json = JSON.parse(fs.readFileSync("./database/jadwal.json","utf8"));
+    const json = JSON.parse(fs.readFileSync("./src/data/jadwal.json","utf8"));
     let data = json[hariKey];
     if (!data) return sendCommandButtons(sock, sender, "Jadwal", `❌ Tidak terdapat jadwal pada hari ${hari.charAt(0).toUpperCase() + hari.slice(1)}.`, "jadwal [hari]", "jadwal senin");
     if (!Array.isArray(data)) data = [data];

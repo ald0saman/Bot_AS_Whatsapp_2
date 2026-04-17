@@ -1,22 +1,14 @@
 const fs = require("fs");
 const { isValidDate, isValidTime, isValidTimeSF } = require("../utils/validator");
-const { sendCommandButtons } = require("../functions/sendCommandButtons");
-
-const query = (db, sql, params = []) => {
-    return new Promise((resolve, reject) => {
-        db.query(sql, params, (err, res) => {
-            if (err) return reject(err);
-            resolve(res);
-        });
-    });
-};
+const { sendCommandButtons } = require("../services/whatsapp/sendCommandButtons");
+const query = require("../database/query");
 
 const hasPermission = async (db, msg) => {
     const res = await query(db, "SELECT 1 FROM users WHERE remote_jid = ? AND is_leader = 1", [(msg.key.participant || msg.key.remoteJid)]);
     return res.length > 0;
 };
 
-const loadJadwal = () => JSON.parse(fs.readFileSync("./database/jadwal.json", "utf8"));
+const loadJadwal = () => JSON.parse(fs.readFileSync("./src/data/jadwal.json", "utf8"));
 
 const findByCourseCode = (data, code) => {
     for (const day in data) {
