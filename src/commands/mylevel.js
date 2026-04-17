@@ -10,6 +10,8 @@ exports.execute = async ({ sock, msg, sender, pushName, body, reply }, args, db)
     const userId = msg.key.participant || msg.key.remoteJid;
     let profilePic = await sock.profilePictureUrl(userId, "image");
 
+    console.log(profilePic);
+
     const getUser = async () => {
         const res = await query(db, "SELECT * FROM users WHERE remote_jid = ?", [userId]);
         return res[0] || null;
