@@ -31,6 +31,8 @@ module.exports = (sock, db, query, config, chalk) => {
         if (body.startsWith(config.prefix)) {
             await sock.sendMessage(sender, { react: { text: "⏱️", key: msg.key }});
 
+            await new Promise(resolve => setTimeout(resolve, 1000));
+
             const args = body.slice(1).trim().split(" ");
             const command = args.shift().toLowerCase();
 
