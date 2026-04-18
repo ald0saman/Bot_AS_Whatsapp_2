@@ -1,31 +1,16 @@
-const fs = require("fs");
-
 const query = require("../../database/query");
 
-const { isValidDate, isValidTime, isValidTimeSF } = require("../../utils/validator");
+const { hasPermission } = require("../../utils/permission");
+const { loadJadwal, findByCourseCode } = require("../../services/courseService");
+const { isValidDate, isValidTime, isValidTimeSF, formatDate } = require("../../utils/validator");
 const { sendCommandButtons } = require("../../services/whatsapp/sendCommandButtons");
-
-const hasPermission = async (db, msg) => {
-    const res = await query(db, "SELECT 1 FROM users WHERE remote_jid = ? AND is_leader = 1", [(msg.key.participant || msg.key.remoteJid)]);
-    return res.length > 0;
-};
-
-const loadJadwal = () => JSON.parse(fs.readFileSync("./src/data/jadwal.json", "utf8"));
-
-const findByCourseCode = (data, code) => {
-    for (const day in data) {
-        const found = data[day].find(i => i.course_code === code);
-        if (found) return found;
-    }
-    return null;
-};
 
 module.exports = {
     name: "matakuliah",
     aliases: ["mk"],
 
     async execute({ sock, msg, sender, pushName, body, reply }, args, db) {
-        if (args[0] === "add") {
+        if (args[0]?.toLowerCase() === "add") {
             if (!(await hasPermission(db, msg)))
                 return sendCommandButtons(sock, sender, "Mata Kuliah", "❌ Anda tidak memiliki izin untuk menggunakan perintah ini.");
             
@@ -44,13 +29,10 @@ module.exports = {
             
             if (!isValidDate(tanggal)) 
                 return sendCommandButtons(sock, sender, "Mata Kuliah", "❌ Format tanggal salah. Gunakan DD-MM-YYYY");
-            
-            const [day, month, year] = tanggal.split("-");
-            const dateEx = `${year}-${month}-${day}`;
 
             const exists = await query(db,
                 "SELECT * FROM mata_kuliah WHERE hari_tanggal = ? AND course_code = ? AND deleted_at IS NULL",
-                [dateEx, course.course_code]
+                [formatDate(tanggal), course.course_code]
             );
 
             if (exists.length > 0) {
@@ -65,7 +47,7 @@ module.exports = {
             return sendCommandButtons(sock, sender, "Mata Kuliah", "✅ Mata Kuliah berhasil ditambahkan.");
         }
         
-        if (args[0] === "view") {
+        if (args[0]?.toLowerCase() === "view") {
             let date = new Date();
 
             if (args[1]) {
@@ -106,7 +88,7 @@ module.exports = {
             return reply(text);
         }
         
-        if (args[0] === "edit") {
+        if (args[0]?.toLowerCase() === "edit") {
             if (!(await hasPermission(db, msg)))
                 return sendCommandButtons(sock, sender, "Mata Kuliah", "❌ Anda tidak memiliki izin untuk menggunakan perintah ini.");
 
@@ -126,8 +108,7 @@ module.exports = {
                 if (!isValidDate(value)) 
                     return sendCommandButtons(sock, sender, "Mata Kuliah", "❌ Format tanggal salah. Gunakan DD-MM-YYYY", "mk edit [id] hari_tanggal [new value]", `mk edit ${args[1]} hari_tanggal 01-01-1997`);
 
-                const [day, month, year] = value.split("-");
-                value = `${year}-${month}-${day}`;
+                value = formatDate(value);
             } else if (field === "start_time") {
                 if (!isValidTime(value)) 
                     return sendCommandButtons(sock, sender, "Mata Kuliah", "❌ Format waktu salah. Gunakan HH:MM", "mk edit [id] start_time [new value]", `mk edit ${args[1]} start_time 10:00`);
@@ -146,16 +127,16 @@ module.exports = {
             } else 
                 return sendCommandButtons(sock, sender, "Mata Kuliah", "Mengubah jadwal mata kuliah yang ada.", "mk edit [id] [hari_tanggal / start_time / finish_time / room] [new value]", "mk edit 1 hari_tanggal 01-01-1997");
 
-            await query(db, `UPDATE mata_kuliah SET ${field} = ? WHERE id = ?`, [value, args[1]]);
+            await query(db, `UPDATE mata_kuliah SET ${field} = ?, updated_at = NOW() WHERE id = ?`, [value, args[1]]);
             return sendCommandButtons(sock, sender, "Mata Kuliah", "✅ Mata Kuliah berhasil diubah.");
         }
         
-        if (args[0] === "remove") {
+        if (args[0]?.toLowerCase() === "remove") {
             if (!(await hasPermission(db, msg)))
                 return sendCommandButtons(sock, sender, "Mata Kuliah", "❌ Anda tidak memiliki izin untuk menggunakan perintah ini.");
 
             if (!args[1]) return sendCommandButtons(sock, sender, "Mata Kuliah", 
-                "Menghapus jadwal mata kuliah.", 
+                "Menghapus jadwal mata kuliah yang ada.", 
                 "mk remove [id]", 
                 "mk remove 1"
             );

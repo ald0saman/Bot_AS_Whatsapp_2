@@ -18,6 +18,21 @@ function isValidTime(time) {
     return regex.test(time);
 }
 
+function formatDate(date = "01-01-2026") {
+    const [day, month, year] = date.split("-");
+    return day && month && year ? `${year}-${month}-${day}` : null;
+};
+
+function formatDateEx(date) {
+    const tanggal = new Date(date).toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+
+    return tanggal;
+};
+
 function isValidTimeSF(start_time, finish_time) {
     const [startHour, startMinute] = start_time.split(":").map(Number);
     const [finishHour, finishMinute] = finish_time.split(":").map(Number);
@@ -33,5 +48,7 @@ function isValidTimeSF(start_time, finish_time) {
 module.exports = {
     isValidDate,
     isValidTime,
+    formatDate,
+    formatDateEx,
     isValidTimeSF
 };

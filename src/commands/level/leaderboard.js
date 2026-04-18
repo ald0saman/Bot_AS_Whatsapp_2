@@ -27,13 +27,12 @@ module.exports = {
 
         const medals = ["🥇", "🥈", "🥉"];
 
-
         const text = result
             .map((user, index) => {
                 const medal = medals[index] || "";
                 return [
                     `${index + 1}. ${user.name || "Unknown"} ${medal}`,
-                    `\t⭐ Level ${user.level} • ✨ ${user.xp} XP`
+                    `• ⭐ Level ${user.level} • ✨ ${user.xp} XP`
                 ].join("\n");
             })
             .join("\n");
