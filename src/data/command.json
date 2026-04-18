@@ -2,18 +2,22 @@
     {
         "title": "Perkuliahan",
         "rows": [
-            { "id": "!jadwal", "title": "!jadwal", "description": "Menampilkan jadwal perkuliahan" },
-            { "id": "!mk add", "title": "!mk add", "description": "Menambahkan jadwal mata kuliah baru" },
-            { "id": "!mk view", "title": "!mk view", "description": "Melihat daftar jadwal mata kuliah" },
-            { "id": "!mk edit", "title": "!mk edit", "description": "Mengubah jadwal mata kuliah yang ada" },
-            { "id": "!mk remove", "title": "!mk remove", "description": "Menghapus jadwal mata kuliah" }
+            { "id": "a!jadwal", "title": "a!jadwal", "description": "Menampilkan jadwal perkuliahan" },
+            { "id": "a!mk add", "title": "a!mk add", "description": "Menambahkan jadwal mata kuliah baru" },
+            { "id": "a!mk view", "title": "a!mk view", "description": "Melihat daftar jadwal mata kuliah" },
+            { "id": "a!mk edit", "title": "a!mk edit", "description": "Mengubah jadwal mata kuliah yang ada" },
+            { "id": "a!mk remove", "title": "a!mk remove", "description": "Menghapus jadwal mata kuliah" },
+            { "id": "a!tugas add", "title": "a!tugas add", "description": "Menambahkan tugas kuliah baru" },
+            { "id": "a!tugas view", "title": "a!tugas view", "description": "Melihat daftar tugas kuliah" },
+            { "id": "a!tugas edit", "title": "a!tugas edit", "description": "Mengubah tugas kuliah yang ada" },
+            { "id": "a!tugas remove", "title": "a!tugas remove", "description": "Menghapus tugas kuliah yang ada" }
         ]
     },
     {
         "title": "Level",
         "rows": [
-            { "id": "!mylevel", "title": "!mylevel", "description": "Menampilkan Level dan XP kamu saat ini." },
-            { "id": "!leaderboard", "title": "!leaderboard", "description": "Menampilkan peringkat pengguna berdasarkan total XP tertinggi." }
+            { "id": "a!mylevel", "title": "a!mylevel", "description": "Menampilkan Level dan XP kamu saat ini." },
+            { "id": "a!leaderboard", "title": "a!leaderboard", "description": "Menampilkan peringkat pengguna berdasarkan total XP tertinggi." }
         ]
     }
 ]
