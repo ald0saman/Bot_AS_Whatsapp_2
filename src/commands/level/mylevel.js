@@ -36,7 +36,7 @@ module.exports = {
                 footer: config.footer,
                 buttons: [
                     {
-                        id: '!help',
+                        id: 'a!help',
                         text: 'Explore Commands',
                     }
                 ]

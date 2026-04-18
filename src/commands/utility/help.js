@@ -1,8 +1,10 @@
 const fs = require("fs");
-const { sendInteractiveMessage } = require('baileys_helper');
-const config = require('../utils/config');
 
-module.exports =  {
+const config = require('../../utils/config');
+
+const { sendInteractiveMessage } = require('baileys_helper');
+
+module.exports = {
     name: "help",
     aliases: ["h"],
 
@@ -23,7 +25,7 @@ module.exports =  {
                 },
                 {
                     name: 'quick_reply',
-                    buttonParamsJson: JSON.stringify({ display_text: 'Info MK Besok', id: '!mk view besok' })
+                    buttonParamsJson: JSON.stringify({ display_text: 'Info MK Besok', id: 'a!mk view besok' })
                 }
             ]
         });

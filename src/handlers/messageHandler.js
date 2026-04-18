@@ -96,7 +96,7 @@ module.exports = (sock, db, query, config, chalk) => {
                     footer: config.footer,
                     buttons: [
                         {
-                            id: '!help',
+                            id: 'a!help',
                             text: 'Explore Commands',
                         }
                     ]

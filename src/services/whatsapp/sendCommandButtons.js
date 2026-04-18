@@ -21,7 +21,7 @@ const sendCommandButtons = async (sock, sender, name, desc, usag, exam) => {
             footer: config.footer,
             buttons: [
                 {
-                    id: '!help',
+                    id: 'a!help',
                     text: 'Explore Commands',
                 }
             ]
