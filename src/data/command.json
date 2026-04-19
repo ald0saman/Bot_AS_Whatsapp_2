@@ -19,5 +19,12 @@
             { "id": "a!mylevel", "title": "a!mylevel", "description": "Menampilkan Level dan XP kamu saat ini." },
             { "id": "a!leaderboard", "title": "a!leaderboard", "description": "Menampilkan peringkat pengguna berdasarkan total XP tertinggi." }
         ]
+    },
+    {
+        "title": "Utility",
+        "rows": [
+            { "id": "a!help", "title": "a!help", "description": "Menampilkan daftar command yang tersedia." },
+            { "id": "a!resend", "title": "a!resend", "description": "Mengirim ulang media dari pesan yang dibalas (termasuk view once)." }
+        ]
     }
 ]
