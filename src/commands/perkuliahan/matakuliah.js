@@ -41,7 +41,7 @@ module.exports = {
 
             await query(db,
                 "INSERT INTO mata_kuliah (hari_tanggal, course_code, course_name, start_time, finish_time, room, student_name) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                [dateEx, course.course_code, course.course_name, course.start_time, course.finish_time, course.room, course.student_name]
+                [formatDate(tanggal), course.course_code, course.course_name, course.start_time, course.finish_time, course.room, course.student_name]
             );
 
             return sendCommandButtons(sock, sender, "Mata Kuliah", "✅ Mata Kuliah berhasil ditambahkan.");
