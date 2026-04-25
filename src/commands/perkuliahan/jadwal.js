@@ -4,7 +4,7 @@ const { sendCommandButtons } = require("../../services/whatsapp/sendCommandButto
 
 module.exports = {
     name: "jadwal",
-    alias: ["jadwal"],
+    alias: ["jd"],
 
     async execute({ sock, msg, sender, pushName, body, reply }, args, db) {
         if (!args[0]) return sendCommandButtons(sock, sender, "Jadwal", "Menampilkan jadwal perkuliahan", "jadwal [hari]", "jadwal senin");
